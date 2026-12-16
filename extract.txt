@@ -1,0 +1,1 @@
+The data was extracted by inspecting the network response of the interactive chart page. The chart data was found in a script tag as a JSON object containing 'points' with 'bucket' values. The revenue was calculated as bucket * 5000.
