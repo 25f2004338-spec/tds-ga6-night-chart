@@ -1,67 +1,9 @@
-# Reproducible Extraction Instructions & Python Script
-#
-# 1. Open the GA6 Q2 chart page ("Open your chart") while signed in to GA6 and save its HTML
-#    as `chart.html` (never commit sign-in URLs, tokens, or student emails).
-# 2. The chart page embeds `const {type,points} = {"type": "...", "points": [{"label": "D01",
-#    "bucket": ..., "image": "data:image/png;base64,..."}, ...]};` inside its `<script type="module">`.
-# 3. `bucket` is only the coarse rounded axis value (~$5,000 steps). The exact whole-dollar revenue
-#    for each date is rendered in `point.image` as a monochrome 5x7 bitmap-font PNG (3x scaled).
-# 4. Run this script (`python3 extract.py chart.html`) to decode every PNG deterministically,
-#    cross-check each value against `bucket`, and write `report.json`:
+Extraction Procedure for Revenue Observatory Chart (Assignment 3c670802e73469bec945840a)
 
-import base64
-import io
-import json
-import re
-import sys
-from pathlib import Path
-from PIL import Image
-
-GLYPHS = {
-    (".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."): "0",
-    (".#.", "##.", ".#.", ".#.", ".#.", ".#.", "###"): "1",
-    (".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"): "2",
-    ("####.", "....#", "....#", ".###.", "....#", "....#", "####."): "3",
-    ("...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."): "4",
-    ("#####", "#....", "#....", "####.", "....#", "....#", "####."): "5",
-    (".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."): "6",
-    ("#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."): "7",
-    (".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."): "8",
-    (".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."): "9",
-}
-
-def decode_png(data_url: str) -> int:
-    im = Image.open(io.BytesIO(base64.b64decode(data_url.split(",", 1)[1]))).convert("L")
-    px, (w, h) = im.load(), im.size
-    bg_light = (px[0, 0] + px[w - 1, 0] + px[0, h - 1] + px[w - 1, h - 1]) / 4 >= 128
-    fg = lambda x, y: (px[x, y] < 128) if bg_light else (px[x, y] >= 128)
-    rows = [y for y in range(h) if any(fg(x, y) for x in range(w))]
-    y0, y1 = min(rows), max(rows) + 1
-    scale = (y1 - y0) // 7
-    dark_cols = [any(fg(x, y) for y in range(y0, y1)) for x in range(w)]
-    segs, x = [], 0
-    while x < w:
-        if dark_cols[x]:
-            s = x
-            while x < w and dark_cols[x]:
-                x += 1
-            segs.append((s, x))
-        else:
-            x += 1
-    digits = []
-    for s, e in segs:
-        cols = (e - s) // scale
-        grid = tuple(
-            "".join("#" if fg(s + c * scale + scale // 2, y0 + r * scale + scale // 2) else "." for c in range(cols))
-            for r in range(7)
-        )
-        if grid in GLYPHS:
-            digits.append(GLYPHS[grid])
-    return int("".join(digits))
-
-if __name__ == "__main__":
-    html = Path(sys.argv[1]).read_text(encoding="utf-8")
-    assignment = re.search(r"Assignment\s*ID\s*[:#]\s*([A-Za-z0-9_-]+)", html).group(1)
-    payload = json.loads(re.search(r"const\s*\{type,points\}\s*=\s*(\{.*?\});", html, re.S).group(1))
-    values = {pt["label"]: decode_png(pt["image"]) for pt in payload["points"]}
-    Path("report.json").write_text(json.dumps({"assignment": assignment, "values": values}, indent=2) + "\n")
+1. Open the Revenue Observatory chart page in a browser.
+2. Note the Assignment ID displayed in the page header (`3c670802e73469bec945840a`).
+3. The chart displays two weeks: Week 1 (D01-D06) and Week 2 (D07-D12).
+4. Note that the `bucket` value in the chart script is only a coarse axis estimate (~$5,000 steps).
+5. Click each bar or date button (D01 through D12 across both weeks) or inspect the point `image` data URI PNGs embedded for each date.
+6. Read the exact whole-dollar pixel-font digits from each date's PNG image and verify each against its bucket (`round(value / 5000) == bucket`).
+7. Write the verified whole-dollar integers to `report.json` under `assignment` and `values` (`D01`..`D12`).

@@ -1,24 +1,20 @@
-# TDS GA6 Revenue Report
+# Revenue Observatory — Daily Revenue Report
 
-- **Assignment ID:** `84e95836c9ea2fd4d337aa4e`
-- **Chart Type:** `bar`
-- **Dates Extracted:** 12
+Assignment ID: `3c670802e73469bec945840a`
 
-## Extracted Whole-Dollar Values
+## Extracted Whole-Dollar Daily Revenue (`D01`–`D12`)
 
-| Date | Revenue (USD) |
+| Date | Revenue ($) |
 | --- | ---: |
-| D01 | $26,155 |
-| D02 | $30,891 |
-| D03 | $67,272 |
-| D04 | $19,585 |
-| D05 | $39,608 |
-| D06 | $12,824 |
-| D07 | $18,774 |
-| D08 | $71,317 |
-| D09 | $93,803 |
-| D10 | $62,954 |
-| D11 | $68,137 |
-| D12 | $92,229 |
-
-See `report.json` for machine-readable output and `extract.txt` for the reproducible extraction script.
+| D01 | 89757 |
+| D02 | 95773 |
+| D03 | 65121 |
+| D04 | 90051 |
+| D05 | 27656 |
+| D06 | 62033 |
+| D07 | 33169 |
+| D08 | 23541 |
+| D09 | 92490 |
+| D10 | 94281 |
+| D11 | 10290 |
+| D12 | 79051 |
